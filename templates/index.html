@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediAI - Diagnostic System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-user-md me-2"></i>MediAI System
+            </a>
+            <span class="text-muted small d-none d-md-block">Powered by Deep Learning & Gemini AI</span>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        
+        <div class="text-center mb-5">
+            <h1 class="fw-bold text-dark">Symptom Checker</h1>
+            <p class="text-muted">Enter your symptoms below for a high-precision AI analysis.</p>
+        </div>
+
+        <div class="medical-card">
+            <label class="form-label fw-bold text-secondary text-uppercase small ls-1">Describe Symptoms</label>
+            <div class="search-wrapper">
+                <input type="text" id="symptomInput" class="form-control form-control-lg" placeholder="e.g. severe headache, nausea, stiff neck">
+                <button class="btn btn-primary" onclick="startAnalysis()">
+                    Analyze
+                </button>
+            </div>
+        </div>
+
+        <div id="confirmationSection" class="medical-card d-none">
+            <h5 class="fw-bold mb-3 text-dark">Confirm Detected Symptoms</h5>
+            <p class="text-muted small mb-4">
+                <i class="fas fa-info-circle me-1"></i> 
+                Our NLP engine expanded your query. Click any tag to exclude it if it's incorrect.
+            </p>
+            
+            <div id="badgeContainer" class="d-flex flex-wrap gap-2 mb-4">
+                </div>
+
+            <button class="btn btn-success w-100 py-2 fw-bold" onclick="runPrediction()">
+                <i class="fas fa-stethoscope me-2"></i>Run Diagnosis
+            </button>
+        </div>
+
+        <div id="resultsSection" class="d-none">
+            <h5 class="fw-bold mb-3 ms-1">Top Predictions</h5>
+            <div id="resultsList">
+                </div>
+        </div>
+
+    </div>
+
+    <div class="modal fade" id="infoModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold" id="modalTitle">Analysis</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-light">
+                    <div id="modalLoader" class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted fw-bold">Consulting AI Doctor...</p>
+                    </div>
+                    <div id="modalText" class="d-none text-dark" style="white-space: pre-line; line-height: 1.6;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
