@@ -1,92 +1,147 @@
+<div align="center">
+
 # MediAI Symptom Checker
 
-A Flask web application that matches user-described symptoms against a symptom dataset and uses a saved neural-network model to rank possible conditions. Optional condition details are generated with the Gemini API.
+### Explore possible conditions from symptoms with NLP and a neural network.
 
-> **Medical disclaimer:** This project is for educational purposes only. Its predictions and generated information are not a diagnosis or a substitute for professional medical advice. Seek a qualified clinician for medical concerns or emergencies.
+An educational Flask application that matches symptom descriptions, lets you review the matches, and ranks possible conditions with a bundled model.
 
-## Features
+[Get started](#-get-started) · [How it works](#-how-it-works) · [API](#-api) · [Safety](#-important-safety-notice)
 
-- Matches free-text symptoms to the project's symptom vocabulary using tokenization, lemmatization, and WordNet synonyms.
-- Lets users confirm or remove matched symptoms before prediction.
-- Returns the model's top condition predictions with scores.
-- Optionally retrieves condition information from Gemini.
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-web%20app-000000?logo=flask&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-model-FF6F00?logo=tensorflow&logoColor=white)
+![Status](https://img.shields.io/badge/status-educational-informational)
 
-## Project layout
+</div>
+
+---
+
+## ✨ What it does
+
+- **Understands symptom descriptions:** tokenizes and lemmatizes text, then expands matches with WordNet synonyms.
+- **Keeps you in the loop:** review detected symptoms and remove incorrect matches before requesting predictions.
+- **Ranks possible conditions:** uses the included Keras model to return its top predictions and scores.
+- **Offers optional AI-generated details:** uses Gemini for additional condition information when `GEMINI_API_KEY` is configured.
+
+## 🔎 How it works
 
 ```text
-app.py                         Flask application and prediction endpoints
-Treatment.py                   Optional Gemini condition details
-models_gemini.py               Gemini model-listing utility
-model_brain.keras              Saved prediction model
-data_files/processed_data/     Processed model datasets
-data_files/scraped_data/       Symptom dictionary data
-static/                        CSS and JavaScript
-templates/                     Flask HTML templates
-test_csv.py                    Dataset file check
-requirements.txt               Python dependencies
-.env.example                   Gemini environment variable name
+Describe symptoms  →  Review matched symptoms  →  See ranked predictions  →  Optionally request details
 ```
 
-## Requirements
+The Flask app loads the processed symptom dataset and saved model, matches the submitted text to the dataset's symptom vocabulary, and passes the confirmed symptoms to the model.
 
-- Python with versions supported by the packages in `requirements.txt`
-- The bundled model and data files (included in this repository)
-- A Gemini API key only if you want to use the optional condition-details feature
+## 🚀 Get started
 
-## Setup and run
+### Requirements
 
-Create and activate a virtual environment, then install the dependencies:
+- Python and pip
+- The project datasets and saved model included in this repository
+- A Gemini API key only for the optional condition-details feature
+
+### 1. Set up the environment
+
+From the project directory, create and activate a virtual environment.
+
+**Windows PowerShell**
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
 ```
 
-On macOS or Linux, activate the environment with:
+**macOS / Linux**
 
 ```sh
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Set `GEMINI_API_KEY` in the environment to enable Gemini details. In PowerShell:
-
-```powershell
-$env:GEMINI_API_KEY = "your-gemini-api-key"
-```
-
-On macOS or Linux:
+### 2. Install dependencies
 
 ```sh
-export GEMINI_API_KEY="your-gemini-api-key"
+python -m pip install -r requirements.txt
 ```
 
-Start the application:
+### 3. (Optional) Configure Gemini
+
+The symptom matching and prediction flow does not require a Gemini key. To enable Gemini-generated condition details, set `GEMINI_API_KEY` in your shell.
+
+**Windows PowerShell**
+
+```powershell
+$env:GEMINI_API_KEY = "your-api-key"
+```
+
+**macOS / Linux**
+
+```sh
+export GEMINI_API_KEY="your-api-key"
+```
+
+Use your own key, keep it out of source control, and never paste it into an issue or chat. `.env` files are ignored by Git; `.env.example` documents the variable name.
+
+### 4. Start the app
 
 ```sh
 python app.py
 ```
 
-Open <http://127.0.0.1:5000> in a browser. On its first run, the application may download the NLTK corpora it needs.
+Visit **http://127.0.0.1:5000**. On first startup, the app may download the NLTK corpora it needs.
 
-## API endpoints
+## 🧭 API
 
-- `POST /analyze_symptoms` accepts `{"symptoms": "headache, nausea"}` and returns matched symptoms.
-- `POST /predict` accepts `{"final_symptoms": ["symptom name"]}` and returns ranked predictions.
-- `POST /consult_doctor` accepts `{"disease": "condition name"}` and returns Gemini-generated details. `GEMINI_API_KEY` must be set for this feature.
+All endpoints accept and return JSON.
 
-## Checks
+| Method | Endpoint | Request body | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/analyze_symptoms` | `{"symptoms": "headache, nausea"}` | Return symptom matches for review. |
+| `POST` | `/predict` | `{"final_symptoms": ["symptom name"]}` | Return ranked condition predictions. |
+| `POST` | `/consult_doctor` | `{"disease": "condition name"}` | Return Gemini-generated details; requires `GEMINI_API_KEY`. |
 
-Run the dataset check from the project directory:
+Example:
+
+```sh
+curl -X POST http://127.0.0.1:5000/analyze_symptoms \
+  -H "Content-Type: application/json" \
+  -d "{\"symptoms\":\"headache, nausea\"}"
+```
+
+## 🧪 Run the checks
+
+Check that both bundled datasets are present and readable:
 
 ```sh
 python test_csv.py
 ```
 
-## Security and privacy
+The GitHub Actions workflow also compiles the Python files and runs this dataset check on pushes and pull requests to `main`.
 
-Never commit a real API key. Keep it in the `GEMINI_API_KEY` environment variable; `.env` files and common local secrets are ignored by Git. Symptom text is sent to this application's server, and a condition name is sent to Gemini only when the optional details endpoint is used. Do not submit personal or sensitive health information.
+## 🗂️ Project structure
 
-## License
+```text
+.
+├── app.py                         # Flask app, symptom matching, and predictions
+├── Treatment.py                   # Optional Gemini condition details
+├── models_gemini.py               # Gemini model-listing utility
+├── model_brain.keras              # Saved prediction model
+├── data_files/
+│   ├── processed_data/            # Processed symptom datasets
+│   └── scraped_data/              # Symptom dictionary
+├── static/                        # Front-end CSS and JavaScript
+├── templates/                     # Flask HTML template
+├── test_csv.py                    # Dataset validation
+├── requirements.txt               # Python dependencies
+└── .env.example                   # Example environment variable
+```
+
+## ⚠️ Important safety notice
+
+This project is for **educational purposes only**. Its predictions and AI-generated text are not a medical diagnosis, treatment recommendation, or substitute for a qualified healthcare professional. Do not use it to make medical decisions. If you have health concerns or an emergency, contact a qualified clinician or local emergency services.
+
+Avoid entering personal or sensitive health information. Symptom text is sent to the app server; a condition name is sent to Gemini only when the optional details endpoint is used.
+
+## 📄 License
 
 No license is currently included. Please obtain the rights holder's permission and choose a license before redistributing this project.
